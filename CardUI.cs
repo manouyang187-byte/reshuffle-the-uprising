@@ -8,12 +8,6 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private Image cardImage;
 
-    [Header("Status Overlays")]
-    [Tooltip("预制体中的玻璃状态图像对象")]
-    [SerializeField] private GameObject glassOverlay;
-    [Tooltip("预制体中的塑料状态图像对象")]
-    [SerializeField] private GameObject plasticOverlay;
-
     public CardData Data { get; private set; }
     public HandUI CurrentHand { get; set; }
     public SlotUI CurrentSlot { get; set; }
@@ -61,7 +55,6 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     {
         this.Data = data;
         LoadCardImage();
-        UpdateStatusOverlays(); // [新增] 更新状态
     }
 
     private void LoadCardImage()
@@ -110,15 +103,7 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData.button != PointerEventData.InputButton.Left) return;
-        // **[新增]** 优先处理道具目标选择
-        if (GameManager.Instance != null && GameManager.Instance.IsTargetingMode)
-        {
-            // 调用 GameManager 尝试作为目标
-            GameManager.Instance.HandleTargetSelection(this);
-            // 如果成功了 GameManager 会取消状态，如果类型不匹配则无反应
-            // 无论如何，道具模式下不应该触发选牌/收牌
-            return;
-        }
+   
         // --- 点击手牌 (CurrentHand) ---
         if (CurrentHand != null)
         {
@@ -201,22 +186,5 @@ public class CardUI : MonoBehaviour, IPointerClickHandler
         CurrentSlot.UpdateUI();
         Destroy(gameObject);
     }
-    private void UpdateStatusOverlays()
-    {
-        if (Data == null) return;
-
-        // 重置所有状态
-        if (glassOverlay != null) glassOverlay.SetActive(false);
-        if (plasticOverlay != null) plasticOverlay.SetActive(false);
-
-        // 根据类型启用对应图像
-        if (Data.Type == CardType.Glass && glassOverlay != null)
-        {
-            glassOverlay.SetActive(true);
-        }
-        else if (Data.Type == CardType.Plastic && plasticOverlay != null)
-        {
-            plasticOverlay.SetActive(true);
-        }
-    }
+   
 }

@@ -89,24 +89,7 @@ public class PlacementManager : MonoBehaviour
 
         //// 在本地缓存当前玩家引用，避免后面 DeselectCard() 把 CurrentPlayer 置空后再访问
         PlayerProfile player = CurrentPlayer;
-        // **[新增]** 检查冰块效果
-        // 如果是后备阶段，且赛项被冻结
-        if (gameManager.CurrentPhase == GamePhase.ReservePhase && slot.IsFrozen)
-        {
-            Debug.LogWarning($"赛项 {slot.Rule.RuleName} 已被冰冻，后备阶段无法放置！");
-            DeselectCard();
-            return false;
-        }
-
-        //// 1. 检查 MCL 限制
-        //int currentCount = (player == gameManager.PlayerA) ? slot.PlayerA_Cards.Count : slot.PlayerB_Cards.Count;
-
-        //if (currentCount >= slot.CurrentMaxCardLimit && !slot.Rule.HasInfiniteLimit)
-        //{
-        //    Debug.LogWarning($"放置失败，赛项 [{slot.Rule.RuleName}] 已达到最大放牌数 ({slot.CurrentMaxCardLimit} 张)。");
-        //    DeselectCard();
-        //    return false;
-        //}
+       
 
         //// 2. 将卡牌从玩家手牌中移除
         player.Hand.RemoveCard(SelectedCard);
@@ -120,9 +103,6 @@ public class PlacementManager : MonoBehaviour
         {
             slot.PlayerB_Cards.Add(SelectedCard);
         }
-
-        //Debug.Log($"玩家 {player.PlayerID} 成功放置 {SelectedCard.Rank}{SelectedCard.CardSuit} 到 [{slot.Rule.RuleName}]。");
-
         //// 4. 通知 GameManager 检查阶段是否需要转换 (主布置 -> 后备)
         //gameManager.CheckPhaseTransition();
 

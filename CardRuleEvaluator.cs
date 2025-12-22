@@ -2,6 +2,31 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 
+[System.Serializable]
+public class GameRuleData
+{
+    public GameRuleType Type;
+    public string RuleName;
+    public string Description;
+    public int BaseMaxCardLimit; // MCL：最大放牌数
+    public int WinPoints;        // 获胜基础积分
+
+    // 可添加特殊属性，例如：
+    public bool HasSpecialScoring; // 例如十点半 JQK = 0.5
+    public bool HasInfiniteLimit;  // 例如黑红博弈 MCL=∞
+
+    // 默认构造函数用于初始化所有规则数据
+    public GameRuleData(GameRuleType type, string name, int mcl, int points)
+    {
+        Type = type;
+        RuleName = name;
+        BaseMaxCardLimit = mcl;
+        WinPoints = points;
+        HasInfiniteLimit = (mcl == 999); // 使用 999 代表无限
+    }
+
+    // 静态方法（在 CardRuleEvaluator 中更合适）用于获取所有规则配置
+}
 // 游戏中的所有赛项类型 (17个)
 public enum GameRuleType
 {
@@ -96,10 +121,6 @@ public static class CardRuleEvaluator
         // 1. 检查数量爆牌 (原逻辑)
         CheckCountBust(slot, out result.IsPlayerABusted, out result.IsPlayerBBusted);
 
-        // **[新增]** 叠加火药效果 (强制爆牌)
-        if (slot.ForceBustA) result.IsPlayerABusted = true;
-        if (slot.ForceBustB) result.IsPlayerBBusted = true;
-
         // 2. 爆牌判定胜负 (原逻辑)
         if (result.IsPlayerABusted || result.IsPlayerBBusted)
         {
@@ -109,29 +130,14 @@ public static class CardRuleEvaluator
             else if (result.IsPlayerABusted) result.WinningPlayerID = 2;
             else result.WinningPlayerID = 1;
 
-            return ApplyBonusPoints(result, slot); // 应用王权加分
+            return result; // 应用王权加分
         }
 
         // 3. 正常规则判定
         result = EvaluateSpecificRule(slot);
-        return ApplyBonusPoints(result, slot);
-    }
-
-    // **[新增]** 应用王权加分
-    private static RuleResult ApplyBonusPoints(RuleResult result, SlotData slot)
-    {
-        if (slot.BonusWinPoints > 0)
-        {
-            // 只有赢家加分 (WinningPlayerID: 1=A, 2=B)
-            // 注意：这里我们修改 ScoreChange，或者直接修改 WinPoints
-            // 但 WinPoints 是 Rule 里的静态数据，不能改。
-            // 我们可以在 RuleResult 里加个 ExtraScore 字段，或者直接在这里“作弊”改 RuleWinPoints? 
-            // 不行，Rule 是共享的。
-            // 最好的办法：Result 返回基础分，GM 那里去加 Bonus。
-            // 但为了封装，我们假设 GameManager 会读取 slot.BonusWinPoints
-        }
         return result;
     }
+
 
     /// <summary>
     /// 检查玩家是否超过了最大卡牌限制 (MCL)。
@@ -156,8 +162,8 @@ public static class CardRuleEvaluator
     private static RuleResult EvaluateSpecificRule(SlotData slot)
     {
         // 过滤掉所有规则中都不算分的“塑料牌”
-        var cardsA = FilterPlastic(slot.PlayerA_Cards);
-        var cardsB = FilterPlastic(slot.PlayerB_Cards);
+        var cardsA = slot.PlayerA_Cards;
+        var cardsB = slot.PlayerB_Cards;
 
         switch (slot.Rule.Type)
         {
@@ -206,9 +212,7 @@ public static class CardRuleEvaluator
 
     #region 辅助工具方法
 
-    // 过滤塑料牌
-    private static List<CardData> FilterPlastic(List<CardData> cards) =>
-        cards.Where(c => c.Type != CardType.Plastic).ToList();
+
 
     // 标准点数 (A=1...K=13)
     public static int GetStandardRankValue(CardData card) => card.Rank;

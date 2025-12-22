@@ -9,7 +9,6 @@ public class SlotUI : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private TextMeshProUGUI ruleNameText;
     [SerializeField] private TextMeshProUGUI mclText;
-    [SerializeField] private Image specialStatusIndicator;
     [SerializeField] private Transform playerA_CardContainer;
     [SerializeField] private Transform playerB_CardContainer;
     [SerializeField] private GameObject cardDisplayPrefab;
@@ -72,13 +71,7 @@ public class SlotUI : MonoBehaviour, IPointerClickHandler
             mclText.text = Data.Rule.HasInfiniteLimit ? "∞" : $"{Data.CurrentMaxCardLimit}";
         }
 
-        if (specialStatusIndicator != null)
-        {
-            specialStatusIndicator.gameObject.SetActive(Data.State == SlotState.RewardPunishment);
-        }
-
         RefreshCardDisplay();
-        UpdateDebuffOverlays();
         UpdateRealtimeScore();
     }
 
@@ -167,12 +160,7 @@ public class SlotUI : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData.button != PointerEventData.InputButton.Left) return;
-        // **[新增]** 优先处理道具目标选择
-        if (GameManager.Instance != null && GameManager.Instance.IsTargetingMode)
-        {
-            GameManager.Instance.HandleTargetSelection(this);
-            return;
-        }
+    
         if (Data == null || Data.Rule == null) return;
         if (PlacementManager.Instance == null) return;
 
@@ -186,57 +174,8 @@ public class SlotUI : MonoBehaviour, IPointerClickHandler
             Debug.LogWarning("卡牌放置失败");
         }
     }
-    private void UpdateDebuffOverlays()
-    {
-        // 假设惩罚逻辑：
-        // PG_3 (火药): ForceBustA / ForceBustB 为 true
-        // PG_4 (冰块): IsFrozen 为 true (通常是全场冻结或者指定方，这里假设 SlotData.IsFrozen 是针对该格子的通用状态，或者你可以根据逻辑区分)
-        // PG_6 (残骸): MCLModifier < 0
+    
 
-        // 更新 Player A 这一侧的视觉 (这里简化处理，假设有些惩罚是针对 Slot 整体的)
-        UpdateSingleOverlay(playerA_DebuffOverlay, true);
-        UpdateSingleOverlay(playerB_DebuffOverlay, false);
-    }
-
-    private void UpdateSingleOverlay(Image overlay, bool isPlayerA)
-    {
-        if (overlay == null) return;
-
-        Sprite spriteToSet = null;
-
-        // 优先级判定：火药 > 冰块 > 残骸 (你可以根据需求调整显示优先级)
-
-        // 检查火药
-        bool isBust = isPlayerA ? Data.ForceBustA : Data.ForceBustB;
-        if (isBust)
-        {
-            spriteToSet = UIResourceManager.GetSlotOverlay("Gunpowder"); // PG_3
-        }
-        // 检查冰块 (假设 IsFrozen 影响双方，或者你需要区分)
-        else if (Data.IsFrozen)
-        {
-            spriteToSet = UIResourceManager.GetSlotOverlay("Ice"); // PG_4
-        }
-        // 检查残骸 (MCL 减少)
-        else if (Data.MCLModifier < 0)
-        {
-            spriteToSet = UIResourceManager.GetSlotOverlay("Ruin"); // PG_6
-        }
-
-        if (spriteToSet != null)
-        {
-            overlay.sprite = spriteToSet;
-            overlay.gameObject.SetActive(true);
-            // 设置透明度
-            Color c = overlay.color;
-            c.a = 0.5f;
-            overlay.color = c;
-        }
-        else
-        {
-            overlay.gameObject.SetActive(false);
-        }
-    }
     private void UpdateRealtimeScore()
     {
         if (Data == null || Data.Rule == null) return;

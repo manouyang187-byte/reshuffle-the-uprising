@@ -9,22 +9,11 @@ public enum Suit
     Club      // 梅花
 }
 
-// 扑克牌的特殊状态
-public enum CardType
-{
-    Normal,   // 正常牌
-    Plastic,  // 塑料牌 (不参与点数计算)
-    Glass,    // 玻璃牌 (后备阶段可能爆掉)
-    Duplicated // 复制品 (回响道具)
-}
-
-[System.Serializable]
 public class CardData
 {
     // A=1, J=11, Q=12, K=13
     public int Rank { get; private set; }
     public Suit CardSuit { get; private set; }
-    public CardType Type { get; set; } = CardType.Normal;
     public bool IsLocked { get; set; } = false;
     public CardData(int rank, Suit suit)
     {
@@ -32,12 +21,12 @@ public class CardData
         CardSuit = suit;
         IsLocked = false;
     }
-    // **[新增]** 用于 皇家(变K) 或 暴君(变随机人头)
-    public void MutateRank(int newRank)
-    {
-        Rank = newRank;
+    //// **[新增]** 用于 皇家(变K) 或 暴君(变随机人头)
+    //public void MutateRank(int newRank)
+    //{
+    //    Rank = newRank;
    
-    }
+    //}
 
     public string GetResourcePath()
     {
