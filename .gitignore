@@ -1,0 +1,29 @@
+# Local tools and Unity-generated output
+.vs/
+.idea/
+.vscode/
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+BuildAndRun/
+Logs/
+UserSettings/
+MemoryCaptures/
+*.csproj
+*.sln
+*.user
+*.log
+.DS_Store
+Thumbs.db
+
+# This repository contains scripts and documentation only.
+*.meta
+.env
+.env.*
+PhotonServerSettings.asset
+PlayFabSharedSettings.asset
+*.pfx
+*.pem
+*.key
